@@ -20,6 +20,7 @@ src/app.ts           createApp(db): middleware and routes, does not listen
 src/db.ts            opens SQLite and applies migrations
 src/errors.ts        ApiError(status, message) and the error handler
 src/<feature>/       routes.ts (HTTP), service.ts (rules), repository.ts (SQL), validation.ts
+public/              the web page served at /ui: plain HTML, CSS and JavaScript
 test/                *.test.ts by feature, shared helpers in helpers.ts
 ```
 Routes call services, and services call repositories. Business rules live only in services, so every endpoint obeys them. SQL lives only in repositories.
