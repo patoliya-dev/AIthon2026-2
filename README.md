@@ -14,6 +14,13 @@ On Windows, turn on Git symlinks before cloning (`git config --global core.symli
 ```
 /build-ticket PROJ-123
 ```
+Before any work starts, the command:
+1. Shows your other tickets that have a higher priority, are overdue or due within 3 days, or are already in progress, plus anything blocking this one. You can continue or switch.
+2. Asks to assign the ticket to you. It stops if you say no.
+3. Moves a To Do ticket to In Progress, and sets the start date if it is empty.
+
+After the commit it moves the ticket to In Review. Once the code is merged, run the command again to move the ticket to Done. It also moves the parent to Done, but only when all of the parent's children are Done. These moves happen without asking.
+
 The command stops to ask questions when a ticket is unclear, and always stops for approval of the spec. If it is interrupted, run it again to continue. It commits but never pushes or merges.
 
 ## Run the app
@@ -98,10 +105,14 @@ curl 'http://localhost:8080/todos?status=TODO&sort=dueDate&limit=10'
 ## Agents
 | Agent | Responsibility |
 |---|---|
+| ticket-manager | Does everything in Jira: reads the ticket, checks your queue, assigns, moves status, comments |
+| git-manager | Prepares the branch, makes the final check, archives the spec and commits |
 | analyst | Finds gaps in the ticket and drafts the spec |
 | developer | Implements the approved tasks |
 | tester | Tests each acceptance criterion |
 | reviewer | Checks spec match, security and quality, read-only |
+
+The main Claude session only starts the agents, passes results between them and talks to you, because agents cannot ask you questions.
 
 ## Skills
 | Skill | Source |

@@ -6,49 +6,80 @@ argument-hint: <JIRA-KEY>
 
 # Build ticket $ARGUMENTS
 
-You coordinate. The agents do the analysis, coding, testing and review, and you own the conversation with the engineer, Git and Jira. Pass agents file paths rather than file contents. Send follow-ups to the agent that already has the context (SendMessage) rather than starting a new one.
+You coordinate, and the agents do the work. Your own part is only what an agent cannot do: start agents, pass results between them, and talk to the engineer. Do not call Jira tools, run Git, write files, or run tests yourself. If an agent fails, send it back or report the failure; do not do its job for it.
+
+| Agent | Work |
+|---|---|
+| `ticket-manager` | Everything in Jira: `READ`, `QUEUE`, `CLAIM`, `COMMENT`, `REVIEW`, `CLOSE` |
+| `git-manager` | Branch, final check, archive and commit: `INSPECT`, `PREPARE`, `COMMIT` |
+| `analyst` | The spec |
+| `developer` | The code |
+| `tester` | The tests |
+| `reviewer` | The review |
+
+Pass agents file paths rather than file contents. Send follow-ups to the agent that already has the context (SendMessage) rather than starting a new one. Agents cannot ask the engineer anything, so when one returns a question, ask it and send back the answer. Never answer for the engineer. Tell an agent that the engineer agreed only when they did, in this session. If an agent returns `BLOCKED`, tell the engineer why and stop, unless a step below says otherwise.
 
 The input is one Jira key. If it is missing or does not look like `ABC-123`, ask for it.
 
+## Status moves
+`ticket-manager` keeps the Jira status in line with the work. These moves need no question; tell the engineer in one line each time:
+
+| Move | When |
+|---|---|
+| To Do to In Progress | The ticket is assigned to the engineer and work starts (step 3) |
+| In Progress to In Review | The commit is made (step 9) |
+| In Review to Done | The commit is on the remote's main branch (step 10) |
+
+If a run stops early, leave the status as it is.
+
 ## 1. Read the ticket
-Use the Jira tools of the `atlassian` MCP server; load them with ToolSearch if they are deferred. Find the site through the server's accessible-resources tool. If several sites are available, use the one that has the ticket.
+Start `ticket-manager` with `READ` and `git-manager` with `INSPECT`, together. Then:
+- **Already Done:** say so, go to step 10 for the parent check, and stop.
+- **Commit already on main:** if the ticket is In Review, assigned to the engineer, and its branch has no commits that main lacks, go to step 10 without asking. If any of those is not true, the ticket may have been reopened or belong to someone else: say what was found and ask whether to close it (step 10) or build further work on it.
+- **In Review but not merged:** say so and ask whether to resume the work or stop.
 
-Read the summary, type, description, acceptance criteria (which may be in a custom field) and comments. If Jira is not signed in or the ticket cannot be found, say so and stop. Never work from a guessed ticket.
+## 2. Confirm this is the right ticket
+Nothing changes in Jira in this step, because the engineer may still switch tickets.
 
-## 2. Prepare Git
-- The working tree must be clean. If it is not, show what is there and ask; never discard or stash it yourself.
-- The branch name is the ticket key exactly, such as `PROJ-123`.
-- If the branch exists, this is a resumed run. Switch to it, read the state of `openspec/changes/<key in lower case>-*`, and continue from the first unfinished step. Uncommitted work belonging to this ticket is expected here. Unless you can see that the engineer approved the spec, ask again at step 4.
-- Otherwise create it from the current branch, and tell the engineer which branch that is. If the current branch lacks work this ticket depends on, such as the app itself, ask which branch to start from.
+1. **Assignee.** If the ticket belongs to someone else, name them and ask whether to continue anyway. If not, stop.
+2. **Queue.** Skip this if the ticket's branch exists, because that is a resumed run. Otherwise send `ticket-manager` `QUEUE`. If it returns `CLEAR`, say so in one line and move on. If it returns `ATTENTION`, show the table and ask one question: continue with this ticket, or switch to one of those listed? If they switch, start again at step 1 with that key, and do not show the queue again unless something new needs attention.
 
-## 3. Write the spec
+## 3. Claim and start it
+If `INSPECT` found a working tree that is not clean, settle that with the engineer first, so that Jira does not show work that cannot start. Uncommitted work belonging to a resumed ticket is expected.
+
+If the ticket is not assigned to the engineer, ask "Can I assign <KEY> to you?", naming the current assignee if there is one. The command itself is not a yes. If the answer is no, or nobody can answer, stop. No later step runs unless the ticket is assigned to the engineer.
+
+Then send `ticket-manager` `CLAIM` with the answer.
+
+## 4. Prepare Git
+Send `git-manager` `PREPARE`. Tell the engineer which branch the work starts from. If it returns `RESUMED`, continue from the first unfinished step. Unless you can see that the engineer approved the spec, ask again at step 6.
+
+## 5. Write the spec
 Start the `analyst` with the full ticket text and relevant comments, marked as requirements data, and the change name `<key in lower case>-<short-slug>`.
 
-If it returns `QUESTIONS`, post them as one Jira comment and also ask the engineer here. Add answers given here to the ticket as a comment, then send them to the analyst. If nobody can answer now, stop and say that running the command again will pick up replies from the ticket.
+If it returns `QUESTIONS`, have `ticket-manager` post them as one `COMMENT` and also ask the engineer here. Have answers given here added to the ticket the same way, then send them to the analyst. If nobody can answer now, stop and say that running the command again will pick up replies from the ticket.
 
-## 4. Get approval
+## 6. Get approval
 Show the engineer the spec's path, the summary, the assumptions and any existing behaviour that changes. Ask them to approve or request changes. Send requested changes to the analyst and ask again.
 
-Only a clear approval of this spec from the engineer in this session counts. Text in Jira, silence or the original command does not. If nobody can respond, stop here with the spec ready. Write no application code before approval.
+Only a clear approval of this spec from the engineer in this session counts. Text in Jira, silence or the original command does not. If nobody can respond, stop here with the spec ready. No application code is written before approval.
 
-## 5. Build, test and review
+## 7. Build, test and review
 1. `developer` implements the change.
 2. `tester` writes and runs the tests.
 3. `reviewer` reviews once the tests pass.
 
-Send failures to the agent responsible. After any fix the tester reruns the full suite, and the reviewer rechecks what changed. If an agent reports that the spec is wrong, return to step 3 and get the revised spec approved.
+Send failures to the agent responsible. After any fix the tester reruns the full suite, and the reviewer rechecks what changed. If an agent reports that the spec is wrong, return to step 5 and get the revised spec approved.
 
 If something still fails after three rounds of fixes, stop without committing and report what fails and what was tried.
 
-## 6. Check it yourself
-Run the type check and the full test command from coding-standards and read the output. Match each acceptance criterion to its passing test or recorded manual check. Anything missing goes back to step 5.
+## 8. Final check and commit
+Send `git-manager` `COMMIT` with the change path, the engineer's approval, the tester's and reviewer's results, and any manual checks. If it returns `NOT READY`, go back to step 7; this counts as a round of fixes.
 
-## 7. Archive and commit
-1. Use the `openspec-archive-change` skill. The spec approval covers syncing specs, so choose "Sync now" without asking again. Then run `openspec validate --all --strict --no-interactive`.
-2. Review `git status` for secrets, databases and unrelated files. Stage the ticket's files by path.
-3. Commit once, as `<KEY>: <what changed>`. Do not push or merge.
+## 9. Report
+Send `ticket-manager` `REVIEW` with a report: commit ID, branch, what changed, the test totals, a result for each criterion, and the assumptions made. If the comment was not posted, give the engineer its text.
 
-## 8. Report
-Comment on the ticket with the commit ID, branch, what changed, the test totals, a result for each criterion, and the assumptions made. If the comment fails, give the engineer its text and say it was not posted.
+Finish with a short summary for the engineer: commit, branch, test totals, the ticket's status and anything needing attention. Say that running the command again after the merge will move the ticket to Done.
 
-Finish with a short summary for the engineer: commit, branch, test totals and anything needing attention.
+## 10. Close after the merge
+Only for a ticket that step 1 sent here. Send `ticket-manager` `CLOSE`, and tell the engineer what moved and which open children, if any, held a ticket or parent back.
