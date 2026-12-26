@@ -44,6 +44,15 @@ test('KAN-6 AC5: unknown routes and unsupported methods return Not found', async
   expectError(await app.raw('POST', '/unknown', '{'), 404, messages.notFound);
 });
 
+test('KAN-6: responses do not name the framework', async (t) => {
+  const app = await startApp(t);
+  for (const path of ['/todos', '/unknown']) {
+    const response = await fetch(app.url + path);
+    await response.text();
+    assert.equal(response.headers.get('x-powered-by'), null, path);
+  }
+});
+
 test('KAN-6 AC5: an unexpected failure returns a generic 500 and is logged', async (t) => {
   const log = t.mock.method(console, 'error', () => {});
   const app = await startApp(t);

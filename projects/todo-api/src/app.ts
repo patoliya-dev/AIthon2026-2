@@ -19,6 +19,7 @@ export function createApp(db: DatabaseSync): Express {
   const todosService = createTodosService(db, todos, subtasks, categories);
 
   const app = express();
+  app.disable('x-powered-by');
   // Routes go straight on the app: a nested Router would answer OPTIONS itself instead of 404.
   addCategoryRoutes(app, createCategoriesService(db, categories));
   addTodoRoutes(app, todosService);
