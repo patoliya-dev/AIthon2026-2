@@ -17,7 +17,7 @@ On Windows, turn on Git symlinks before cloning (`git config --global core.symli
 ```
 Before any work starts, the command:
 1. Shows your other tickets that have a higher priority, are overdue or due within 3 days, or are already in progress, plus anything blocking this one. You can continue or switch.
-2. Asks to assign the ticket to you. It stops if you say no.
+2. Asks to assign the ticket to you. It stops if you say no. It skips the question if the ticket is already assigned to the Jira user signed in with `/mcp`.
 3. Moves a To Do ticket to In Progress, and sets the start date if it is empty.
 
 After the commit it moves the ticket to In Review, then asks for two separate approvals:
@@ -133,3 +133,6 @@ None so far.
 
 ## Key prompts
 See [docs/prompts.md](docs/prompts.md).
+
+## Practice ticket results
+See [docs/test-results.md](docs/test-results.md) for the specs, commits and test results.
