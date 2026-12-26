@@ -105,10 +105,14 @@ curl 'http://localhost:8080/todos?status=TODO&sort=dueDate&limit=10'
 ## Agents
 | Agent | Responsibility |
 |---|---|
+| ticket-manager | Does everything in Jira: reads the ticket, checks your queue, assigns, moves status, comments |
+| git-manager | Prepares the branch, makes the final check, archives the spec and commits |
 | analyst | Finds gaps in the ticket and drafts the spec |
 | developer | Implements the approved tasks |
 | tester | Tests each acceptance criterion |
 | reviewer | Checks spec match, security and quality, read-only |
+
+The main Claude session only starts the agents, passes results between them and talks to you, because agents cannot ask you questions.
 
 ## Skills
 | Skill | Source |
