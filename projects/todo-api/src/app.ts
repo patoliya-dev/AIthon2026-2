@@ -11,6 +11,7 @@ import { createSubtasksService } from './subtasks/service.ts';
 import { createTodosRepository } from './todos/repository.ts';
 import { addTodoRoutes } from './todos/routes.ts';
 import { createTodosService } from './todos/service.ts';
+import { addUiRoutes } from './ui/routes.ts';
 
 export function createApp(db: DatabaseSync): Express {
   const categories = createCategoriesRepository(db);
@@ -24,6 +25,7 @@ export function createApp(db: DatabaseSync): Express {
   addCategoryRoutes(app, createCategoriesService(db, categories));
   addTodoRoutes(app, todosService);
   addSubtaskRoutes(app, createSubtasksService(db, subtasks, todos, todosService));
+  addUiRoutes(app);
   app.use(() => {
     throw notFound();
   });

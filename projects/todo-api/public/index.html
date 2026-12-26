@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Todos</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%230f766e'/%3E%3Cpath d='M4 8.5l2.7 2.7L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/ui/styles.css">
+  <script type="module" src="/ui/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Todos</h1>
+    <button type="button" class="button quiet" id="open-api">API calls</button>
+    <button type="button" class="button primary" id="new-todo">New todo</button>
+  </header>
+
+  <div class="layout">
+    <aside aria-labelledby="categories-heading">
+      <h2 id="categories-heading">Categories</h2>
+      <ul id="categories" class="categories"></ul>
+      <form id="category-form" class="inline-form">
+        <input name="name" aria-label="New category name" placeholder="New category" autocomplete="off" required>
+        <button class="button">Add</button>
+      </form>
+    </aside>
+
+    <main>
+      <form id="filters" class="filters" role="search">
+        <div class="search-row">
+          <input type="search" name="search" aria-label="Search title and description" placeholder="Search title and description">
+          <button type="button" class="button" id="toggle-filters" aria-expanded="false" aria-controls="filter-fields">Filters</button>
+        </div>
+        <div id="filter-fields" class="filter-fields">
+          <label>Status
+            <select name="status">
+              <option value="">Any</option>
+              <option value="TODO">To do</option>
+              <option value="IN_PROGRESS">In progress</option>
+              <option value="DONE">Done</option>
+            </select>
+          </label>
+          <label>Priority
+            <select name="priority">
+              <option value="">Any</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+          </label>
+          <label>Sort by
+            <select name="sort">
+              <option value="createdAt">Created</option>
+              <option value="dueDate">Due date</option>
+              <option value="priority">Priority</option>
+            </select>
+          </label>
+          <label>Order
+            <select name="order">
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="overdue"> Overdue only</label>
+          <button type="button" class="button quiet" id="clear-filters">Clear</button>
+        </div>
+      </form>
+
+      <ul id="todos" class="todos" aria-label="Todos"></ul>
+      <div id="empty" class="empty" hidden></div>
+
+      <nav class="pager" aria-label="Pages">
+        <span id="range" role="status"></span>
+        <label>Per page
+          <select id="limit">
+            <option>10</option>
+            <option selected>20</option>
+            <option>50</option>
+            <option>100</option>
+          </select>
+        </label>
+        <button type="button" class="button" id="previous">Previous</button>
+        <button type="button" class="button" id="next">Next</button>
+      </nav>
+    </main>
+  </div>
+
+  <dialog id="todo-dialog" class="panel" aria-labelledby="todo-heading">
+    <header>
+      <h2 id="todo-heading"></h2>
+      <button type="button" class="button quiet" id="close-todo">Close</button>
+    </header>
+    <div class="panel-body">
+      <form id="todo-form" class="fields">
+        <label class="wide">Title <input name="title" autocomplete="off" required></label>
+        <label class="wide">Description <textarea name="description" rows="4"></textarea></label>
+        <label>Status
+          <select name="status">
+            <option value="TODO">To do</option>
+            <option value="IN_PROGRESS">In progress</option>
+            <option value="DONE">Done</option>
+          </select>
+        </label>
+        <label>Priority
+          <select name="priority">
+            <option value="LOW">Low</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="HIGH">High</option>
+          </select>
+        </label>
+        <label>Due date <input type="date" name="dueDate" max="9999-12-31"></label>
+        <label>Category <select name="categoryId"></select></label>
+      </form>
+      <section id="subtasks-section" aria-labelledby="subtasks-heading">
+        <h3 id="subtasks-heading">Subtasks</h3>
+        <ul id="subtasks" class="subtasks"></ul>
+        <form id="subtask-form" class="inline-form">
+          <input name="title" aria-label="New subtask title" placeholder="New subtask" autocomplete="off" required>
+          <button class="button">Add</button>
+        </form>
+      </section>
+      <p id="timestamps" class="timestamps"></p>
+    </div>
+    <footer>
+      <button type="button" class="button danger" id="delete-todo">Delete todo</button>
+      <button class="button primary" form="todo-form" id="save-todo"></button>
+    </footer>
+  </dialog>
+
+  <dialog id="api-dialog" class="panel" aria-labelledby="api-heading">
+    <header>
+      <h2 id="api-heading">API calls</h2>
+      <button type="button" class="button quiet" id="close-api">Close</button>
+    </header>
+    <div class="panel-body">
+      <p>Every endpoint this page uses, with the calls made since it was opened.</p>
+      <ul id="endpoints" class="endpoints"></ul>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-text">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="actions">
+        <button class="button" value="cancel">Cancel</button>
+        <button class="button danger" value="ok" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="alert" hidden></div>
+</body>
+</html>
