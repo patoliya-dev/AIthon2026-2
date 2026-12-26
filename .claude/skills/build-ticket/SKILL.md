@@ -10,6 +10,17 @@ You coordinate. The agents do the analysis, coding, testing and review, and you 
 
 The input is one Jira key. If it is missing or does not look like `ABC-123`, ask for it.
 
+## Status moves
+Keep the ticket's Jira status in line with the work. Make these moves without asking, and tell the engineer in one line each time:
+
+| Move | When |
+|---|---|
+| To Do to In Progress | The ticket is assigned to the engineer and work starts (step 3) |
+| In Progress to In Review | The commit is made (step 10) |
+| In Review to Done | The commit is on the remote's main branch (step 11) |
+
+List the transitions Jira allows for the ticket and pick the one that leads to the status named here. If there is no status with that name, or a move needs a value you do not have, ask. If a move fails, report it and continue; never report a move that Jira did not confirm. If a run stops early, leave the status as it is.
+
 ## 1. Read the ticket
 Use the Jira tools of the `atlassian` MCP server; load them with ToolSearch if they are deferred. Find the site through the server's accessible-resources tool. If several sites are available, use the one that has the ticket.
 
@@ -17,7 +28,7 @@ Read the summary, type, description, acceptance criteria (which may be in a cust
 
 If the ticket is already Done, say so, do the parent check in step 11 and stop.
 
-Otherwise run `git fetch` and look for the ticket's commit (`<KEY>: ...`) on the remote's main branch. If it is there, the work is already merged: say so and ask whether to close the ticket (step 11) or build further work on it. If the ticket is In Review and not merged, say so and ask whether to resume the work or stop. If the fetch fails, say that the merge check used the last known main branch.
+Otherwise run `git fetch` and look for the ticket's commit (`<KEY>: ...`) on the remote's main branch. If it is there, the ticket is In Review and assigned to the engineer, and its branch (if it still exists) has no commits missing from main, go to step 11 without asking. If it is there but any of those is not true, the ticket may have been reopened or belong to someone else: say what you found and ask whether to close it (step 11) or build further work on it. If the ticket is In Review and not merged, say so and ask whether to resume the work or stop. If the fetch fails, say that the merge check used the last known main branch.
 
 ## 2. Confirm this is the right ticket
 Change nothing in Jira in this step. The engineer may still switch tickets.
@@ -37,10 +48,10 @@ If the queue and blocker checks find nothing, say so in one line and move on wit
 First check the working tree as step 4 describes, so that Jira does not show work that cannot start.
 
 1. **Assign.** If the ticket is not assigned to the engineer, ask "Can I assign <KEY> to you?", naming the current assignee if there is one. Assign it only after a clear yes. If the answer is no, or nobody can answer, stop. No later step runs unless the ticket is assigned to the engineer. Read the ticket back to confirm it.
-2. **Status.** If its status category is To Do, list the transitions Jira allows for this ticket and ask which to use, with In Progress as the recommended choice and leaving it unchanged as an option. Leave out Done. Use the names Jira returns; do not assume them. If it is already in progress, leave it alone.
+2. **Status.** Move it to In Progress if its status category is To Do, or if it is In Review or Done and the engineer chose to do more work on it. If it is already in progress, leave it alone.
 3. **Start date.** If the start date is empty, set it to today and tell the engineer. Never overwrite an existing one.
 
-The command itself is not a yes to assigning or moving the ticket. If the assignment fails, stop. If the status or start date update fails, report it and continue.
+The command itself is not a yes to assigning the ticket. If the assignment fails, stop. If the start date update fails, report it and continue.
 
 ## 4. Prepare Git
 - The working tree must be clean. If it is not, show what is there and ask; never discard or stash it yourself.
@@ -78,14 +89,14 @@ Run the type check and the full test command from coding-standards and read the 
 ## 10. Report
 Comment on the ticket with the commit ID, branch, what changed, the test totals, a result for each criterion, and the assumptions made. If the comment fails, give the engineer its text and say it was not posted.
 
-Then offer to move the ticket to In Review, or the closest status Jira allows. Do not offer Done here, because the code is not merged yet. Tell the engineer that running the command again after the merge will offer Done.
+Then move the ticket to In Review, even if the comment failed. Do not move it to Done here, because the code is not merged yet. Tell the engineer that running the command again after the merge will move it to Done.
 
 Finish with a short summary for the engineer: commit, branch, test totals and anything needing attention.
 
 ## 11. Close after the merge
 Only for a ticket that step 1 sent here.
 
-1. **Ticket.** If it is not Done yet, check its own children. If any child is unfinished, list them and do not offer Done. Otherwise ask whether to move it to Done.
-2. **Parent.** If it has a parent that is not Done, search for the parent's unfinished children (`parent = <PARENT> AND statusCategory != Done`). If there are any, list them and leave the parent alone. If there are none, ask whether to move the parent to Done.
+1. **Ticket.** If it is not Done yet, check its own children. If any child is unfinished, list them, leave the ticket as it is and stop. Otherwise move it to Done.
+2. **Parent.** If it has a parent that is not Done, search for the parent's unfinished children (`parent = <PARENT> AND statusCategory != Done`). If there are any, list them and leave the parent alone. If there are none, move the parent to Done and tell the engineer.
 
 Never move a parent to Done while a child is unfinished, even if asked; explain which children are open. After moving a parent, check its own parent the same way.

@@ -17,9 +17,9 @@ On Windows, turn on Git symlinks before cloning (`git config --global core.symli
 Before any work starts, the command:
 1. Shows your other tickets that have a higher priority, are overdue or due within 3 days, or are already in progress, plus anything blocking this one. You can continue or switch.
 2. Asks to assign the ticket to you. It stops if you say no.
-3. Offers to move a To Do ticket to In Progress, and sets the start date if it is empty.
+3. Moves a To Do ticket to In Progress, and sets the start date if it is empty.
 
-After the commit it offers to move the ticket to In Review. Once the code is merged, run the command again to move the ticket to Done. It offers to close the parent only when all of the parent's children are Done.
+After the commit it moves the ticket to In Review. Once the code is merged, run the command again to move the ticket to Done. It also moves the parent to Done, but only when all of the parent's children are Done. These moves happen without asking.
 
 The command stops to ask questions when a ticket is unclear, and always stops for approval of the spec. If it is interrupted, run it again to continue. It commits but never pushes or merges.
 
