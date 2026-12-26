@@ -26,6 +26,75 @@ The app is in `projects/todo-api/`. Run these commands from the repo root.
 
 Optional settings are listed in `.env.example`.
 
+Once it is running, open http://localhost:8080/ui for a web page that uses every endpoint below. It works on phones, tablets and desktops. Its **API calls** button lists each endpoint with the calls made so far.
+
+## API
+The base URL is `http://localhost:8080`. There is no login.
+
+| Method | Path | Purpose | Success |
+|---|---|---|---|
+| GET | `/categories` | List categories | 200 `{"data": [...]}` |
+| POST | `/categories` | Create a category | 201, the category |
+| DELETE | `/categories/:id` | Delete a category that no todo uses | 204 |
+| GET | `/todos` | List, search, filter, sort and page todos | 200 `{"data": [...], "total", "page", "limit"}` |
+| POST | `/todos` | Create a todo | 201, the todo |
+| GET | `/todos/:id` | Get one todo with its subtasks | 200, the todo |
+| PATCH | `/todos/:id` | Change the fields sent | 200, the todo |
+| DELETE | `/todos/:id` | Delete a todo and its subtasks | 204 |
+| POST | `/todos/:id/subtasks` | Add a subtask | 201, the whole todo |
+| PATCH | `/todos/:id/subtasks/:subtaskId` | Rename, complete or reopen a subtask | 200, the whole todo |
+| DELETE | `/todos/:id/subtasks/:subtaskId` | Delete a subtask | 204 |
+
+### Query parameters of `GET /todos`
+All are optional and can be combined.
+
+| Parameter | Values | Default |
+|---|---|---|
+| `status` | `TODO`, `IN_PROGRESS`, `DONE`, in any case | all |
+| `priority` | `LOW`, `MEDIUM`, `HIGH`, in any case | all |
+| `categoryId` | A category id | all |
+| `search` | Text to find in the title or description, ignoring case | none |
+| `overdue` | `true` keeps todos that are not done and were due before today (UTC); `false` keeps all | `false` |
+| `sort` | `createdAt`, `dueDate`, `priority` | `createdAt` |
+| `order` | `asc`, `desc` | `asc` |
+| `page` | A number from 1 | `1` |
+| `limit` | A number from 1 to 100 | `20` |
+
+### Request bodies
+Bodies are JSON objects of at most 1 MB.
+
+| Body | Field | Rules |
+|---|---|---|
+| Category | `name` | Required. Unique, ignoring case |
+| Todo | `title` | Required when creating. 1 to 100 characters |
+| | `description` | Text or `null` |
+| | `status` | `TODO` (default), `IN_PROGRESS` or `DONE` |
+| | `priority` | `LOW`, `MEDIUM` (default) or `HIGH` |
+| | `dueDate` | `YYYY-MM-DD` or `null` |
+| | `categoryId` | The id of an existing category, as text, or `null` |
+| Subtask | `title` | Required when creating. 1 to 100 characters |
+| | `done` | `true` or `false`. Only when changing a subtask |
+
+### Errors
+Every error is `{"error": "<message>"}`.
+
+| Status | When |
+|---|---|
+| 400 | The body, a field or a query parameter is invalid |
+| 404 | The category, todo, subtask or route does not exist |
+| 409 | The category name is taken, or a todo uses the category being deleted |
+| 409 | A todo with open subtasks is set to `DONE`, or a subtask is added to or reopened in a done todo |
+| 500 | An unexpected failure |
+
+### Example
+```
+curl -X POST http://localhost:8080/todos \
+  -H 'Content-Type: application/json' \
+  -d '{"title": "Write the release notes", "priority": "HIGH", "dueDate": "2027-01-15"}'
+
+curl 'http://localhost:8080/todos?status=TODO&sort=dueDate&limit=10'
+```
+
 ## Agents
 | Agent | Responsibility |
 |---|---|

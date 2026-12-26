@@ -43,7 +43,7 @@ The API SHALL ignore body fields that an endpoint does not accept, whatever thei
 - **THEN** the response is 201, `id` and `createdAt` are set by the app, and there is no `colour` field
 
 ### Requirement: Error order
-When several errors apply, the API SHALL return the first in this order: a body that is not a JSON object; 404 for the resources in the path, the todo before the subtask; 400 for fields, in the order title, description, status, priority, dueDate, categoryId for todos and title, done for subtasks; then 409.
+When several errors apply, the API SHALL return the first in this order: a body that is not a JSON object; 404 for the resources in the path, the todo before the subtask; 400 for fields, in the order title, description, status, priority, dueDate, categoryId for todos and title, done for subtasks; then 409. For GET /todos, 400 SHALL follow the order status, priority, overdue, sort, order, page, limit.
 
 #### Scenario: AC5 Unreadable body before missing resource
 - **WHEN** a client sends PATCH /todos/{id} with an unknown id and a body that is not valid JSON
@@ -60,6 +60,10 @@ When several errors apply, the API SHALL return the first in this order: a body 
 #### Scenario: AC5 Invalid field before conflict
 - **WHEN** a todo has an open subtask and a client sends PATCH /todos/{id} with `{"status": "DONE", "categoryId": "unknown"}`
 - **THEN** the response is 400 `{"error": "Category does not exist"}`
+
+#### Scenario: KAN-7 AC6 Several invalid query parameters
+- **WHEN** a client sends GET /todos?limit=0&sort=title&priority=X
+- **THEN** the response is 400 `{"error": "Invalid priority. Allowed values: LOW, MEDIUM, HIGH"}`
 
 ### Requirement: Rejected requests change nothing
 A request that returns an error SHALL leave all stored data unchanged, including `updatedAt`.
@@ -92,7 +96,7 @@ From a fresh clone, one command SHALL install and start the app on port 8080, an
 
 #### Scenario: AC7 Start from a fresh clone
 - **WHEN** a developer runs `npm --prefix projects/todo-api start` in a fresh clone
-- **THEN** the app installs its dependencies and answers GET http://localhost:8080/todos with 200 `{"data": [], "total": 0}`
+- **THEN** the app installs its dependencies and answers GET http://localhost:8080/todos with 200 `{"data": [], "total": 0, "page": 1, "limit": 20}`
 
 #### Scenario: AC7 Test from a fresh clone
 - **WHEN** a developer runs `npm --prefix projects/todo-api test` in a fresh clone
