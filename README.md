@@ -1,12 +1,13 @@
 # PromptPirates: Jira ticket to tested code
 
-`/build-ticket PROJ-123` reads a Jira ticket, writes a spec, waits for an engineer to approve it, then builds, tests, reviews and commits the change on a branch named after the ticket.
+`/build-ticket PROJ-123` reads a Jira ticket, writes a spec, waits for an engineer to approve it, then builds, tests, reviews and commits the change on a branch named after the ticket. When the engineer approves, it also opens the pull request and merges it.
 
 ## Setup
 1. Install Node.js 22.20 or newer, Git and [Claude Code](https://claude.com/claude-code).
 2. Run `npm install -g @fission-ai/openspec@2.4.2`.
 3. Clone this repo and run `claude` from its root. Accept the `atlassian` MCP server when asked.
 4. Run `/mcp`, choose `atlassian` and sign in to Jira.
+5. Install the [GitHub CLI](https://cli.github.com) and run `gh auth login`. Without it, the command can push but you open and merge the pull request yourself.
 
 On Windows, turn on Git symlinks before cloning (`git config --global core.symlinks true`), because `.claude/skills/openspec-*` are links into `.agents/skills/`.
 
@@ -19,9 +20,13 @@ Before any work starts, the command:
 2. Asks to assign the ticket to you. It stops if you say no.
 3. Moves a To Do ticket to In Progress, and sets the start date if it is empty.
 
-After the commit it moves the ticket to In Review. Once the code is merged, run the command again to move the ticket to Done. It also moves the parent to Done, but only when all of the parent's children are Done. These moves happen without asking.
+After the commit it moves the ticket to In Review, then asks for two separate approvals:
+1. To push the branch and open a pull request into `main`.
+2. To merge that pull request.
 
-The command stops to ask questions when a ticket is unclear, and always stops for approval of the spec. If it is interrupted, run it again to continue. It commits but never pushes or merges.
+After the merge it moves the ticket to Done. If you say no, or merge on GitHub yourself, run the command again to carry on from there. It also moves the parent to Done, but only when all of the parent's children are Done. These status moves happen without asking.
+
+The command stops to ask questions when a ticket is unclear, and always stops for approval of the spec. If it is interrupted, run it again to continue. It never pushes or merges without your approval.
 
 ## Run the app
 The app is in `projects/todo-api/`. Run these commands from the repo root.
@@ -106,7 +111,7 @@ curl 'http://localhost:8080/todos?status=TODO&sort=dueDate&limit=10'
 | Agent | Responsibility |
 |---|---|
 | ticket-manager | Does everything in Jira: reads the ticket, checks your queue, assigns, moves status, comments |
-| git-manager | Prepares the branch, makes the final check, archives the spec and commits |
+| git-manager | Prepares the branch, makes the final check, archives the spec and commits. Pushes, opens the pull request and merges it once you approve |
 | analyst | Finds gaps in the ticket and drafts the spec |
 | developer | Implements the approved tasks |
 | tester | Tests each acceptance criterion |

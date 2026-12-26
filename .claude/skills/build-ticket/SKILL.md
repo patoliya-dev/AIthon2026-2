@@ -1,6 +1,6 @@
 ---
 name: build-ticket
-description: Turns a Jira ticket into tested, committed code through a spec, an engineer's approval, a build, tests and a review. Use when given a Jira key to build, such as "/build-ticket PROJ-123".
+description: Turns a Jira ticket into tested, committed code through a spec, an engineer's approval, a build, tests and a review, then opens and merges the pull request when the engineer approves. Use when given a Jira key to build, such as "/build-ticket PROJ-123".
 argument-hint: <JIRA-KEY>
 ---
 
@@ -11,7 +11,7 @@ You coordinate, and the agents do the work. Your own part is only what an agent 
 | Agent | Work |
 |---|---|
 | `ticket-manager` | Everything in Jira: `READ`, `QUEUE`, `CLAIM`, `COMMENT`, `REVIEW`, `CLOSE` |
-| `git-manager` | Branch, final check, archive and commit: `INSPECT`, `PREPARE`, `COMMIT` |
+| `git-manager` | Everything in Git and GitHub: `INSPECT`, `PREPARE`, `COMMIT`, `PUBLISH`, `MERGE` |
 | `analyst` | The spec |
 | `developer` | The code |
 | `tester` | The tests |
@@ -28,15 +28,15 @@ The input is one Jira key. If it is missing or does not look like `ABC-123`, ask
 |---|---|
 | To Do to In Progress | The ticket is assigned to the engineer and work starts (step 3) |
 | In Progress to In Review | The commit is made (step 9) |
-| In Review to Done | The commit is on the remote's main branch (step 10) |
+| In Review to Done | The commit is on the remote's main branch (step 12) |
 
 If a run stops early, leave the status as it is.
 
 ## 1. Read the ticket
 Start `ticket-manager` with `READ` and `git-manager` with `INSPECT`, together. Then:
-- **Already Done:** say so, go to step 10 for the parent check, and stop.
-- **Commit already on main:** if the ticket is In Review, assigned to the engineer, and its branch has no commits that main lacks, go to step 10 without asking. If any of those is not true, the ticket may have been reopened or belong to someone else: say what was found and ask whether to close it (step 10) or build further work on it.
-- **In Review but not merged:** say so and ask whether to resume the work or stop.
+- **Already Done:** say so, go to step 12 for the parent check, and stop.
+- **Commit already on main:** if the ticket is In Review, assigned to the engineer, and its branch has no commits that main lacks, go to step 12 without asking. If any of those is not true, the ticket may have been reopened or belong to someone else: say what was found and ask whether to close it (step 12) or build further work on it.
+- **In Review but not merged:** say so and ask whether to continue to the pull request and merge, do more work on it, or stop. To continue, the ticket must be assigned to the engineer; ask as step 3 describes if it is not. Then go to step 10, or to step 11 if an open pull request already has the branch's latest commit.
 
 ## 2. Confirm this is the right ticket
 Nothing changes in Jira in this step, because the engineer may still switch tickets.
@@ -79,7 +79,20 @@ Send `git-manager` `COMMIT` with the change path, the engineer's approval, the t
 ## 9. Report
 Send `ticket-manager` `REVIEW` with a report: commit ID, branch, what changed, the test totals, a result for each criterion, and the assumptions made. If the comment was not posted, give the engineer its text.
 
-Finish with a short summary for the engineer: commit, branch, test totals, the ticket's status and anything needing attention. Say that running the command again after the merge will move the ticket to Done.
+Finish with a short summary for the engineer: commit, branch, test totals, the ticket's status and anything needing attention. Then go on to step 10.
 
-## 10. Close after the merge
-Only for a ticket that step 1 sent here. Send `ticket-manager` `CLOSE`, and tell the engineer what moved and which open children, if any, held a ticket or parent back.
+## 10. Push and open the pull request
+Ask: "Can I push branch <KEY> and open a pull request into main?" Name the commit, and say that nothing is merged yet. Only a clear yes counts; approval of the spec does not cover this. If the answer is no, or nobody can answer, stop and say that running the command again will offer it again.
+
+Send `git-manager` `PUBLISH` with the approval and the report from step 9. If you are resuming without that report, have `ticket-manager` `READ` it from the ticket's comments.
+- `QUESTION` about commits from other work: show them and ask whether to include them or stop.
+- `PUSHED`: `gh` is not available. Give the engineer the link to open and merge the pull request by hand, and say that running the command again after the merge will move the ticket to Done. Stop.
+- `PUBLISHED`: have `ticket-manager` post the link as a `COMMENT`, and go to step 11.
+
+## 11. Merge
+Show the engineer the pull request's link, the commits it contains, its latest commit ID, and the state of its checks and reviews. Ask: "Can I merge pull request #<number> into main?" This is a separate approval from step 10, and it covers only that commit. If the answer is no, or nobody can answer, stop and leave the pull request open; running the command again will offer the merge again.
+
+Send `git-manager` `MERGE` with the approval, the pull request number and the commit ID. If it returns `NOT READY`, report why and stop. If the pull request changed, show the new state and ask again. When it returns `MERGED`, go to step 12.
+
+## 12. Close after the merge
+Only once the merge is confirmed, or for a ticket that step 1 sent here. Send `ticket-manager` `CLOSE`, and tell the engineer what moved and which open children, if any, held a ticket or parent back.
