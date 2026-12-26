@@ -7,6 +7,8 @@ const files = {
   '/ui': 'index.html',
   '/ui/styles.css': 'styles.css',
   '/ui/app.js': 'app.js',
+  '/test_2': 'test-2.html',
+  '/test_2/styles.css': 'test-2.css',
 };
 
 export function addUiRoutes(app: Express): void {
