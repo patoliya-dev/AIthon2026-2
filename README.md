@@ -116,6 +116,7 @@ curl 'http://localhost:8080/todos?status=TODO&sort=dueDate&limit=10'
 | developer | Implements the approved tasks |
 | tester | Tests each acceptance criterion |
 | reviewer | Checks spec match, security and quality, read-only |
+| due-soon | Lists your not-started tickets that are overdue or due within 7 days. Not part of `/build-ticket`; ask "use the due-soon agent" |
 
 The main Claude session only starts the agents, passes results between them and talks to you, because agents cannot ask you questions.
 
