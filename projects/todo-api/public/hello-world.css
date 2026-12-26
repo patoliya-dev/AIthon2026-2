@@ -1,0 +1,17 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#eef2f2, #0f1717);
+  --text: light-dark(#13201f, #e6efee);
+}
+
+body { margin: 0; background: var(--page); color: var(--text); }
+
+pre {
+  margin: 0;
+  padding: 24px;
+  overflow-x: auto;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 16px;
+  line-height: 1.2;
+  white-space: pre;
+}
