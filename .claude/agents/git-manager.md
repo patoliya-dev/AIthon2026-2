@@ -46,8 +46,8 @@ Return `PUBLISHED` with the pull request number and link, its latest commit ID, 
 ## MERGE
 Run this only when you were told that the engineer approved merging this pull request at a given commit ID.
 
-1. **Check.** The pull request must be open, target the main branch and still end at that commit ID. It must have no conflicts, no failed or running checks, no requested changes and no missing required review. Otherwise return `NOT READY` with the reason and do not merge.
-2. **Merge.** Run `gh pr merge <number> --merge --match-head-commit <commit ID>`. Never use `--admin` or `--auto`, and never work around a branch rule.
+1. **Check.** Read the pull request with `gh api 'repos/{owner}/{repo}/pulls/<number>'`, which gives its state, base branch, latest commit ID (`.head.sha`) and whether it can be merged. Older `gh` versions cannot show the commit ID with `gh pr view`. The pull request must be open, target the main branch and still end at that commit ID. It must have no conflicts, no failed or running checks, no requested changes and no missing required review. Otherwise return `NOT READY` with the reason and do not merge.
+2. **Merge.** Run `gh api -X PUT 'repos/{owner}/{repo}/pulls/<number>/merge' -f merge_method=merge -f sha=<full commit ID>`. Always send `sha`: GitHub then refuses the merge if the pull request has changed since the approval. This works on every `gh` version, unlike `gh pr merge --match-head-commit`. If GitHub refuses, do not retry another way or work around a branch rule.
 3. **Confirm.** Run `git fetch` and check that the ticket's commit is on the remote's main branch.
 
 Return `MERGED` with the merge commit ID, or the error exactly as GitHub gave it.
