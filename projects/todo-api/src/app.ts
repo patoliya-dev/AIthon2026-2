@@ -8,6 +8,9 @@ import { errorHandler, notFound } from './errors.ts';
 import { createSubtasksRepository } from './subtasks/repository.ts';
 import { addSubtaskRoutes } from './subtasks/routes.ts';
 import { createSubtasksService } from './subtasks/service.ts';
+import { createTagsRepository } from './tags/repository.ts';
+import { addTagRoutes } from './tags/routes.ts';
+import { createTagsService } from './tags/service.ts';
 import { createTodosRepository } from './todos/repository.ts';
 import { addTodoRoutes } from './todos/routes.ts';
 import { createTodosService } from './todos/service.ts';
@@ -24,6 +27,7 @@ export function createApp(db: DatabaseSync): Express {
   addCategoryRoutes(app, createCategoriesService(db, categories));
   addTodoRoutes(app, todosService);
   addSubtaskRoutes(app, createSubtasksService(db, subtasks, todos, todosService));
+  addTagRoutes(app, createTagsService(db, createTagsRepository(db)));
   app.use(() => {
     throw notFound();
   });

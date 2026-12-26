@@ -32,6 +32,13 @@ const migrations = [
   ) STRICT;
   CREATE INDEX subtasks_todo_id ON subtasks(todo_id);
   `,
+  `
+  CREATE TABLE tags (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL UNIQUE
+  ) STRICT;
+  `,
 ];
 
 export function openDatabase(path: string): DatabaseSync {
