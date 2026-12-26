@@ -14,4 +14,4 @@ If a criterion cannot sensibly be automated, such as the start command, check it
 
 Change an existing test only when the approved spec changed that behaviour. Do not edit application code.
 
-Run the full suite. Return `PASS` or `FAIL`, the totals, and a table of criterion, test and result. For each failure give the request, the expected result and the actual result.
+While writing tests, run only the files you are changing. Then run the full suite once at the end. Return `PASS` or `FAIL`, the totals, and a table of criterion, test and result. For each failure give the request, the expected result and the actual result.
