@@ -17,7 +17,7 @@ On Windows, turn on Git symlinks before cloning (`git config --global core.symli
 The command stops to ask questions when a ticket is unclear, and always stops for approval of the spec. If it is interrupted, run it again to continue. It commits but never pushes or merges.
 
 ## Run the app
-Ticket 1 creates the app in `projects/todo-api/`. Until then, these commands do not work.
+The app is in `projects/todo-api/`. Run these commands from the repo root.
 
 | Purpose | Command |
 |---|---|
