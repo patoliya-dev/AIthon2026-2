@@ -38,6 +38,9 @@ export function openDatabase(path: string): DatabaseSync {
   mkdirSync(dirname(path), { recursive: true });
   const db = new DatabaseSync(path);
   db.exec('PRAGMA foreign_keys = ON');
+  db.function('search_key', { deterministic: true }, (text) =>
+    text instanceof Uint8Array ? toSearchKey(decodeText(text)) : null,
+  );
   migrate(db);
   return db;
 }
@@ -48,6 +51,15 @@ export function openDatabase(path: string): DatabaseSync {
  */
 export function decodeText(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString('utf8');
+}
+
+/**
+ * Returns the bytes to compare when searching text. SQLite ignores case only for ASCII. Both case
+ * steps are needed: lower case first turns a capital sharp s into the small one, which upper case
+ * then makes SS, and upper case last removes the different form of a Greek sigma at the end of a word.
+ */
+export function toSearchKey(text: string): Uint8Array {
+  return Buffer.from(text.normalize('NFC').toLowerCase().toUpperCase().normalize('NFC'));
 }
 
 export function inTransaction<T>(db: DatabaseSync, work: () => T): T {

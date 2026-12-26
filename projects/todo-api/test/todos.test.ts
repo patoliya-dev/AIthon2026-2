@@ -172,7 +172,7 @@ test('KAN-6 AC5: a categoryId that is not the text id of an existing category is
 
 test('KAN-6 AC1: todos are listed in creation order with their subtasks and total', async (t) => {
   const app = await startApp(t);
-  assert.deepEqual(expectStatus(await app.get('/todos'), 200), { data: [], total: 0 });
+  assert.deepEqual(expectStatus(await app.get('/todos'), 200), { data: [], total: 0, page: 1, limit: 20 });
   const ids: string[] = [];
   for (const title of ['A', 'B', 'C']) ids.push((await app.newTodo({ title })).id);
   await app.newSubtask(ids[2], 'of C');
@@ -180,7 +180,7 @@ test('KAN-6 AC1: todos are listed in creation order with their subtasks and tota
   await app.newSubtask(ids[2], 'of C too', true);
   expectStatus(await app.patch(`/todos/${ids[0]}`, { priority: 'HIGH' }), 200);
   const list = expectStatus(await app.get<{ data: Todo[]; total: number }>('/todos'), 200);
-  assert.deepEqual(list, { data: await Promise.all(ids.map((id) => app.getTodo(id))), total: 3 });
+  assert.deepEqual(list, { data: await Promise.all(ids.map((id) => app.getTodo(id))), total: 3, page: 1, limit: 20 });
   assert.deepEqual(list.data.map(({ title }) => title), ['A', 'B', 'C']);
   assert.deepEqual(
     list.data.map(({ subtasks }) => subtasks.map(({ title, done }) => [title, done])),
@@ -216,7 +216,7 @@ test('KAN-6 AC1: deleting a todo removes it and its subtasks, and leaves other t
   const kept = await app.getTodo(other.id);
 
   expectNoContent(await app.delete(`/todos/${todo.id}`));
-  assert.deepEqual(expectStatus(await app.get('/todos'), 200), { data: [kept], total: 1 });
+  assert.deepEqual(expectStatus(await app.get('/todos'), 200), { data: [kept], total: 1, page: 1, limit: 20 });
   await app.rejects('GET', `/todos/${todo.id}`, undefined, 404, messages.noTodo);
   await app.rejects('DELETE', `/todos/${todo.id}`, undefined, 404, messages.noTodo);
   await app.rejects('POST', `/todos/${todo.id}/subtasks`, { title: 'A' }, 404, messages.noTodo);
