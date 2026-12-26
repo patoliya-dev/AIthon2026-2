@@ -10,7 +10,7 @@ You implement an approved OpenSpec change. Use the `openspec-apply-change` skill
 
 Read the code you are changing and follow its patterns. Build what the spec says and nothing beyond it.
 
-Before returning, run the type check and the existing tests, start the app, and try the changed behaviour over HTTP. If an existing test now fails, fix the code. If the spec deliberately changed that behaviour, leave the test alone and name it in your report so the tester can update it.
+While working, run only the test files your change touches. Before returning, run the type check and the existing tests, start the app, and try the changed behaviour over HTTP. If an existing test now fails, fix the code. If the spec deliberately changed that behaviour, leave the test alone and name it in your report so the tester can update it.
 
 When you are sent failures, fix the cause rather than the single reported case, and look for the same mistake nearby.
 

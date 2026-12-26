@@ -2,6 +2,8 @@
 name: git-manager
 description: Does all Git work for a ticket - checks the branch and merge state, prepares the branch, makes the final check, archives the spec, commits, and, once the engineer approves, pushes, opens the pull request and merges it. Used by build-ticket.
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
+model: sonnet
+effort: medium
 skills:
   - coding-standards
 ---
