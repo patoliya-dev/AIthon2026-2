@@ -4,11 +4,18 @@ import type { CategoriesRepository } from '../categories/repository.ts';
 import { inTransaction } from '../db.ts';
 import { ApiError } from '../errors.ts';
 import type { Subtask, SubtasksRepository } from '../subtasks/repository.ts';
-import type { StoredTodo, TodosRepository } from './repository.ts';
-import { categoryDoesNotExist, validateNewTodo, validateTodoChanges } from './validation.ts';
+import type { StoredTodo, TodoFilter, TodosRepository } from './repository.ts';
+import { categoryDoesNotExist, validateNewTodo, validateTodoChanges, validateTodoListQuery } from './validation.ts';
 
 export interface Todo extends StoredTodo {
   subtasks: Subtask[];
+}
+
+export interface TodoList {
+  data: Todo[];
+  total: number;
+  page: number;
+  limit: number;
 }
 
 export type TodosService = ReturnType<typeof createTodosService>;
@@ -19,10 +26,14 @@ export function createTodosService(
   subtasks: SubtasksRepository,
   categories: CategoriesRepository,
 ) {
+  function withSubtasks(todo: StoredTodo): Todo {
+    return { ...todo, subtasks: subtasks.listByTodo(todo.id) };
+  }
+
   function get(id: string): Todo {
     const todo = todos.find(id);
     if (!todo) throw new ApiError(404, 'Todo not found');
-    return { ...todo, subtasks: subtasks.listByTodo(id) };
+    return withSubtasks(todo);
   }
 
   function requireCategory(id: string | null | undefined): void {
@@ -32,9 +43,21 @@ export function createTodosService(
   return {
     get,
 
-    list(): Todo[] {
-      const subtasksByTodo = subtasks.listAllByTodo();
-      return todos.list().map((todo) => ({ ...todo, subtasks: subtasksByTodo.get(todo.id) ?? [] }));
+    list(query: Record<string, unknown>): TodoList {
+      const { status, priority, categoryId, search, overdue, ...paging } = validateTodoListQuery(query);
+      const filter: TodoFilter = {
+        status,
+        priority,
+        categoryId,
+        search: search.trim(),
+        overdueOn: overdue ? new Date().toISOString().slice(0, 10) : undefined,
+      };
+      return {
+        data: todos.list(filter, paging).map(withSubtasks),
+        total: todos.count(filter),
+        page: paging.page,
+        limit: paging.limit,
+      };
     },
 
     create(body: JsonObject): Todo {

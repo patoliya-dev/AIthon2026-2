@@ -3,9 +3,8 @@ import { readJsonObject } from '../body.ts';
 import type { TodosService } from './service.ts';
 
 export function addTodoRoutes(app: Express, todos: TodosService): void {
-  app.get('/todos', (_req, res) => {
-    const data = todos.list();
-    res.json({ data, total: data.length });
+  app.get('/todos', (req, res) => {
+    res.json(todos.list(req.query));
   });
 
   app.post('/todos', readJsonObject, (req, res) => {
