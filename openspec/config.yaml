@@ -1,0 +1,23 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The app is a JSON HTTP API in projects/todo-api. Black-box HTTP tests judge it, so
+  status codes, field names and error messages in a ticket are exact contracts.
+  The stack and layout are fixed by the coding-standards skill; do not re-decide them.
+
+rules:
+  proposal:
+    - Start with the Jira key, then list its acceptance criteria word for word as AC1, AC2 and so on.
+    - Include an "Assumptions" section with every gap filled without asking, and an "Out of scope" section.
+    - Keep it under one page, not counting the acceptance criteria.
+  specs:
+    - Give every acceptance criterion at least one scenario, and name the criterion in the scenario title.
+    - Quote exact status codes and error messages.
+    - State any change to existing behaviour as a MODIFIED requirement.
+  design:
+    - Record only decisions that are not obvious from the code or coding-standards. Half a page is usually enough.
+  tasks:
+    - Use two groups, "Implementation" (developer) and "Tests" (tester).
+    - Name the criteria each test task covers.
+    - Leave out tasks for review, commit, archive and Jira; build-ticket handles those.
