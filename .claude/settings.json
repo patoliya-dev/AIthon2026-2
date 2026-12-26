@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__atlassian__transitionJiraIssue"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh api -X PUT *)"
+    ]
+  }
+}
